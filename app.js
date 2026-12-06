@@ -44,7 +44,10 @@
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
 
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  const gainCurve = (v) => Math.pow(clamp(v, 0, 1), 1.7) * 1.15;
+  const gainCurve = (v) => Math.pow(clamp(v, 0, 1), 1.7) * 3.0;
+
+  // per-sound loudness trim (measured with a real signal analyser, then balanced by ear)
+  const TRIM = { rain: 1.15, fire: 1.3, cafe: 4.7, ocean: 0.95, train: 1.65, brown: 1.55, pad: 2.5 };
   const fmt = (sec) => {
     sec = Math.max(0, Math.ceil(sec));
     const m = Math.floor(sec / 60), s = sec % 60;
@@ -198,14 +201,18 @@
       const level = ctx.createGain();
       level.gain.value = 0;
       level.__live = false;
+      const trim = ctx.createGain();
+      trim.gain.value = TRIM[key] || 1;
+      trim.__live = false;
+      trim.connect(level);
       level.connect(this.masterVol);
       const send = ctx.createGain();
       send.gain.value = def.send;
       level.connect(send);
       send.connect(this.revIn);
 
-      const built = BUILDERS[key](level);
-      const node = { level, send, stops: built.stops || [], active: false, vol: def.vol };
+      const built = BUILDERS[key](trim);
+      const node = { level, trim, send, stops: built.stops || [], active: false, vol: def.vol };
       this.nodes[key] = node;
       return node;
     },
@@ -216,6 +223,7 @@
       if (node.active === on) return;
       node.active = on;
       node.level.__live = on;
+      node.trim.__live = on;
       const now = this.ctx.currentTime;
       const p = node.level.gain;
       p.cancelScheduledValues(now);
