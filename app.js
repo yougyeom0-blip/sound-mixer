@@ -989,7 +989,7 @@
   function renderSleep() {
     sleepTimeEl.textContent = fmt(sleep.left);
     sleepBadge.textContent = sleep.choice + '분';
-    sleepStartBtn.textContent = sleep.running ? '일시정지' : (sleep.left < sleep.total ? '계속' : '시작');
+    sleepStartBtn.textContent = sleep.running ? '일시정지' : (sleep.left <= 0 ? '다시 시작' : (sleep.left < sleep.total ? '계속' : '시작'));
     sleepStartBtn.classList.toggle('is-running', sleep.running);
     sleepStateEl.textContent = sleep.running
       ? (sleep.left <= 5 ? '소리가 서서히 사라집니다…' : '종료 5초 전, 소리가 서서히 사라집니다')
@@ -1192,7 +1192,7 @@
 
   function ribbon(key, slot, t, level) {
     const d = SOUNDS[key];
-    const amp = 8 + level * 62;
+    const amp = 10 + level * 74;
     const y0 = H * (0.16 + 0.68 * (slot / (ORDER.length - 1)));
     const speed = 0.28 + slot * 0.045;
     vg.beginPath();
@@ -1213,7 +1213,7 @@
     vg.lineWidth = 1.25;
     vg.shadowBlur = 22;
     vg.shadowColor = d.color;
-    vg.globalAlpha = 0.18 + level * 0.62;
+    vg.globalAlpha = 0.20 + level * 0.68;
     vg.stroke();
   }
 
