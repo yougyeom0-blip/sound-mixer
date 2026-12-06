@@ -47,7 +47,7 @@
   const gainCurve = (v) => Math.pow(clamp(v, 0, 1), 1.7) * 3.0;
 
   // per-sound loudness trim (measured with a real signal analyser, then balanced by ear)
-  const TRIM = { rain: 1.15, fire: 1.3, cafe: 4.7, ocean: 0.95, train: 1.65, brown: 1.55, pad: 2.5 };
+  const TRIM = { rain: 1.15, fire: 1.43, cafe: 2.24, ocean: 1.14, train: 1.12, brown: 1.11, pad: 1.54 };
   const fmt = (sec) => {
     sec = Math.max(0, Math.ceil(sec));
     const m = Math.floor(sec / 60), s = sec % 60;
@@ -86,9 +86,9 @@
       const pauseGain = ctx.createGain();
       pauseGain.gain.value = 1;
       const comp = ctx.createDynamicsCompressor();
-      comp.threshold.value = -16;
-      comp.knee.value = 22;
-      comp.ratio.value = 3.5;
+      comp.threshold.value = -10;
+      comp.knee.value = 12;
+      comp.ratio.value = 2.5;
       comp.attack.value = 0.008;
       comp.release.value = 0.3;
       const analyser = ctx.createAnalyser();
