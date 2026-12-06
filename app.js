@@ -751,6 +751,7 @@
 
   function setActive(key, on) {
     Engine.setActive(key, on);
+    if (on && Engine.paused) Engine.setPaused(false);   // turning a sound on resumes the mix
     renderCard(key);
     renderConsole();
     syncPresetHighlight();
@@ -1298,8 +1299,50 @@
       peaks: peakSnapshot()
     }),
     play: (key) => { ensureAudio().then(() => setActive(key, true)); },
-    stopAll: () => { Engine.stopAll(); ORDER.forEach(renderCard); renderConsole(); }
+    stopAll: () => { Engine.stopAll(); ORDER.forEach(renderCard); renderConsole(); },
+    _test: {
+      // smoke-test helpers (not used by the UI)
+      spectrum: () => spectrumSnapshot(),
+      chime: () => chime(),
+      timer: (kind, seconds) => {
+        if (kind === 'sleep') {
+          sleep.total = seconds;
+          sleep.left = seconds;
+          sleep.choice = Math.max(1, Math.round(seconds / 60));
+          renderSleep();
+        } else {
+          pomo.mode = 'focus';
+          pomo.total = seconds;
+          pomo.left = seconds;
+          renderPomo();
+        }
+      }
+    }
   };
+
+  function spectrumSnapshot() {
+    if (!Engine.analyser) return null;
+    const a = Engine.analyser;
+    const data = new Float32Array(a.frequencyBinCount);
+    a.getFloatFrequencyData(data);
+    const binHz = Engine.ctx.sampleRate / a.fftSize;
+    let low = 0, mid = 0, high = 0, num = 0, den = 0;
+    for (let i = 1; i < data.length; i++) {
+      const f = i * binHz;
+      if (f > 8000) break;
+      const p = Math.pow(10, data[i] / 20);
+      if (f < 250) low += p; else if (f < 2000) mid += p; else high += p;
+      num += f * p;
+      den += p;
+    }
+    const sum = low + mid + high || 1;
+    return {
+      low: +(low / sum).toFixed(3),
+      mid: +(mid / sum).toFixed(3),
+      high: +(high / sum).toFixed(3),
+      centroid: Math.round(num / (den || 1))
+    };
+  }
 
   function peakSnapshot() {
     if (!Engine.analyser) return null;
