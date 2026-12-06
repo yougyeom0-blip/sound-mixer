@@ -12,13 +12,13 @@
   const ORDER = ['rain', 'fire', 'cafe', 'ocean', 'train', 'brown', 'pad'];
 
   const SOUNDS = {
-    rain:  { name: '빗소리',       en: 'Rain',        desc: '창밖의 잔잔한 비',        color: '#7aa8ff', vol: .58, send: .18 },
-    fire:  { name: '모닥불',       en: 'Campfire',    desc: '따뜻하게 타오르는 장작',  color: '#ff9a66', vol: .46, send: .13 },
-    cafe:  { name: '카페',         en: 'Cafe',        desc: '은은한 실내의 온기',      color: '#dcb48b', vol: .40, send: .30 },
-    ocean: { name: '파도',         en: 'Ocean',       desc: '느리게 밀려오는 서핑',    color: '#54d6c9', vol: .50, send: .22 },
-    train: { name: '밤기차',       en: 'Night Train', desc: '리듬을 타는 철로 위',     color: '#a892ff', vol: .46, send: .15 },
-    brown: { name: '브라운 노이즈', en: 'Brown Noise', desc: '집중을 지키는 깊은 저음', color: '#a3b3cc', vol: .52, send: .05 },
-    pad:   { name: '몽환 패드',    en: 'Ambient Pad', desc: '공간을 채우는 따뜻한 화음', color: '#f0a6d6', vol: .30, send: .62 }
+    rain:  { name: '빗소리',       en: 'Rain',        desc: '창밖의 잔잔한 비',        color: '#7aa8ff', vol: .58, send: .14 },
+    fire:  { name: '모닥불',       en: 'Campfire',    desc: '따뜻하게 타오르는 장작',  color: '#ff9a66', vol: .46, send: .10 },
+    cafe:  { name: '카페',         en: 'Cafe',        desc: '은은한 실내의 온기',      color: '#dcb48b', vol: .40, send: .24 },
+    ocean: { name: '파도',         en: 'Ocean',       desc: '느리게 밀려오는 서핑',    color: '#54d6c9', vol: .50, send: .18 },
+    train: { name: '밤기차',       en: 'Night Train', desc: '리듬을 타는 철로 위',     color: '#a892ff', vol: .46, send: .12 },
+    brown: { name: '브라운 노이즈', en: 'Brown Noise', desc: '집중을 지키는 깊은 저음', color: '#a3b3cc', vol: .52, send: .04 },
+    pad:   { name: '몽환 패드',    en: 'Ambient Pad', desc: '공간을 채우는 따뜻한 화음', color: '#f0a6d6', vol: .30, send: .50 }
   };
 
   const PRESETS = [
@@ -111,11 +111,15 @@
       const revIn = ctx.createGain();
       revIn.gain.value = 1;
       const conv = ctx.createConvolver();
-      conv.buffer = this.makeIR(3.4, 2.6);
+      conv.buffer = this.makeIR(2.8, 3.2);
+      const revHp = ctx.createBiquadFilter();
+      revHp.type = 'highpass';
+      revHp.frequency.value = 160;
       const wet = ctx.createGain();
-      wet.gain.value = 0.9;
+      wet.gain.value = 0.6;
       revIn.connect(conv);
-      conv.connect(wet);
+      conv.connect(revHp);
+      revHp.connect(wet);
       wet.connect(masterVol);
       this.revIn = revIn;
 
@@ -138,7 +142,7 @@
         for (let i = 0; i < len; i++) {
           const t = i / len;
           const n = Math.random() * 2 - 1;
-          smooth = smooth * 0.32 + n * 0.68;          // soft, dark tail
+          smooth = smooth * 0.5 + n * 0.5;               // darker, less hissy tail
           d[i] = smooth * Math.pow(1 - t, decay) * (i < sr * 0.006 ? i / (sr * 0.006) : 1);
         }
       }
